@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CodeWithFred — Weekly Deal Closing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --ink: #f0ede6;
+  --mute: #666;
+  --soft: #999;
+  --gold: #e8a020;
+  --gold2: #f5c050;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --blue: #3498db;
+  --border: #2a2a2a;
+  --border2: #333;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ===== NAV TABS ===== */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(15,15,15,0.97);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 4px;
+  overflow-x: auto;
+}
+.nav-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-right: 24px;
+  white-space: nowrap;
+  padding: 16px 0;
+}
+.tab {
+  padding: 16px 16px;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mute);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.tab:hover { color: var(--soft); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 32px 24px; max-width: 900px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ===== PIPELINE ===== */
+.page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  letter-spacing: 1px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--mute);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  margin-bottom: 32px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 4px;
+}
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.stat-value.gold { color: var(--gold); }
+.stat-value.green { color: var(--green); }
+.stat-value.blue { color: var(--blue); }
+.stat-value.white { color: var(--ink); }
+
+/* ADD LEAD FORM */
+.add-lead-bar {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.field label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+.field input, .field select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--ink);
+  padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  border-radius: 3px;
+  transition: border 0.2s;
+}
+.field input:focus, .field select:focus { border-color: var(--gold); }
+.field select option { background: var(--bg3); }
+.btn {
+  padding: 10px 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-gold { background: var(--gold); color: #000; font-weight: 600; }
+.btn-gold:hover { background: var(--gold2); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--soft); }
+.btn-ghost:hover { border-color: var(--soft); color: var(--ink); }
+.btn-red { background: transparent; border: 1px solid #333; color: var(--mute); font-size: 10px; padding: 5px 10px; }
+.btn-red:hover { border-color: var(--red); color: var(--red); }
+.btn-green { background: var(--green); color: #000; font-size: 10px; padding: 5px 10px; }
+
+/* FILTER BAR */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 6px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--mute);
+  cursor: pointer;
+  border-radius: 100px;
+  transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--gold); color: var(--gold); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--border2); }
+thead th {
+  text-align: left;
+  padding: 10px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+tbody tr:hover { background: var(--bg2); }
+tbody td {
+  padding: 12px 12px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.business-name { font-weight: 500; color: var(--ink); }
+.business-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.badge-cold { background: rgba(102,102,102,0.15); color: var(--mute); border: 1px solid #333; }
+.badge-contacted { background: rgba(52,152,219,0.15); color: var(--blue); border: 1px solid rgba(52,152,219,0.3); }
+.badge-interested { background: rgba(232,160,32,0.15); color: var(--gold); border: 1px solid rgba(232,160,32,0.3); }
+.badge-demo { background: rgba(155,89,182,0.15); color: #9b59b6; border: 1px solid rgba(155,89,182,0.3); }
+.badge-proposal { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
+.badge-closed { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+.badge-lost { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+
+.actions { display: flex; gap: 6px; align-items: center; }
+select.status-select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--soft);
+  padding: 4px 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ===== SCRIPTS ===== */
+.script-grid { display: flex; flex-direction: column; gap: 16px; }
+.script-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.script-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+.script-header:hover { background: var(--bg3); }
+.script-title-group { display: flex; align-items: center; gap: 12px; }
+.script-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+.tag-call { background: rgba(52,152,219,0.15); color: var(--blue); border: 1px solid rgba(52,152,219,0.3); }
+.tag-whatsapp { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+.tag-instagram { background: rgba(155,89,182,0.15); color: #c678dd; border: 1px solid rgba(155,89,182,0.3); }
+.tag-email { background: rgba(232,160,32,0.15); color: var(--gold); border: 1px solid rgba(232,160,32,0.3); }
+.tag-proposal { background: rgba(230,126,34,0.15); color: #e67e22; border: 1px solid rgba(230,126,34,0.3); }
+.script-name { font-size: 15px; font-weight: 500; }
+.script-toggle { color: var(--mute); font-size: 18px; transition: transform 0.3s; }
+.script-body {
+  display: none;
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+}
+.script-body.open { display: block; }
+.script-text {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink);
+  white-space: pre-wrap;
+  margin-top: 16px;
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  color: var(--mute);
+  padding: 4px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); }
+.script-note {
+  font-size: 12px;
+  color: var(--mute);
+  font-style: italic;
+  margin-top: 10px;
+  padding-left: 4px;
+  line-height: 1.6;
+}
+
+/* ===== INSTAGRAM ===== */
+.week-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  margin-top: 32px;
+}
+.week-label:first-child { margin-top: 0; }
+.posts-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.post-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 16px;
+  align-items: start;
+}
+.post-day {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.post-day-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--mute);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.post-content { }
+.post-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+.post-hook {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.post-caption {
+  font-size: 12.5px;
+  color: var(--soft);
+  line-height: 1.65;
+}
+.post-cta {
+  font-size: 11px;
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+}
+.post-copy-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--mute);
+  padding: 6px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  align-self: start;
+  margin-top: 4px;
+}
+.post-copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ===== PROPOSAL ===== */
+.proposal-builder {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.proposal-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.proposal-output {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink);
+  white-space: pre-wrap;
+  position: relative;
+  min-height: 200px;
+}
+.section-rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+}
+.tip-box {
+  background: rgba(232,160,32,0.07);
+  border: 1px solid rgba(232,160,32,0.2);
+  border-radius: 4px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+.tip-box strong { color: var(--gold); }
+
+/* ===== TARGETS ===== */
+.target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.target-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+}
+.target-category {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.target-desc {
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.target-searches { display: flex; flex-direction: column; gap: 6px; }
+.search-term {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 7px 12px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.search-open {
+  font-size: 9px;
+  color: var(--mute);
+  cursor: pointer;
+  padding: 3px 8px;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  background: none;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.search-open:hover { border-color: var(--gold); color: var(--gold); }
+
+/* DAILY SCHEDULE */
+.schedule {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.schedule-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  border-bottom: 1px solid var(--border);
+}
+.schedule-row:last-child { border-bottom: none; }
+.schedule-time {
+  padding: 14px 16px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  border-right: 1px solid var(--border);
+}
+.schedule-activity {
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.6;
+}
+.schedule-activity strong { color: var(--ink); }
+
+@media (max-width: 700px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .add-lead-bar { grid-template-columns: 1fr 1fr; }
+  .proposal-fields { grid-template-columns: 1fr; }
+  .target-grid { grid-template-columns: 1fr; }
+  .post-card { grid-template-columns: 60px 1fr; }
+  .post-card .post-copy-btn { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">CWF</div>
+  <button class="tab active" onclick="showPage('pipeline')">Pipeline</button>
+  <button class="tab" onclick="showPage('scripts')">Scripts</button>
+  <button class="tab" onclick="showPage('proposal')">Proposal</button>
+  <button class="tab" onclick="showPage('instagram')">Instagram</button>
+  <button class="tab" onclick="showPage('targets')">Targets</button>
+</nav>
+
+<!-- ===== PIPELINE ===== -->
+<div id="page-pipeline" class="page active">
+  <div class="page-title">WEEKLY PIPELINE</div>
+  <div class="page-sub">// track every lead · close every week</div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Leads</div>
+      <div class="stat-value white" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Hot (Interested+)</div>
+      <div class="stat-value gold" id="stat-hot">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Closed This Week</div>
+      <div class="stat-value green" id="stat-closed">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Revenue (NGN)</div>
+      <div class="stat-value blue" id="stat-revenue">0</div>
+    </div>
+  </div>
+
+  <div class="add-lead-bar">
+    <div class="field">
+      <label>Business Name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Eko Hotels Lagos"/>
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select id="inp-type">
+        <option value="Hotel">Hotel</option>
+        <option value="Restaurant">Restaurant</option>
+        <option value="Salon/Spa">Salon / Spa</option>
+        <option value="Clinic">Clinic</option>
+        <option value="Real Estate">Real Estate</option>
+        <option value="Law Firm">Law Firm</option>
+        <option value="Event Centre">Event Centre</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Phone / Contact</label>
+      <input type="text" id="inp-phone" placeholder="+234..."/>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select id="inp-status">
+        <option value="cold">Cold</option>
+        <option value="contacted">Contacted</option>
+        <option value="interested">Interested</option>
+        <option value="demo">Demo Booked</option>
+        <option value="proposal">Proposal Sent</option>
+        <option value="closed">Closed</option>
+        <option value="lost">Lost</option>
+      </select>
+    </div>
+    <button class="btn btn-gold" onclick="addLead()">+ Add</button>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterLeads('all', this)">All</button>
+    <button class="filter-btn" onclick="filterLeads('cold', this)">Cold</button>
+    <button class="filter-btn" onclick="filterLeads('contacted', this)">Contacted</button>
+    <button class="filter-btn" onclick="filterLeads('interested', this)">Interested</button>
+    <button class="filter-btn" onclick="filterLeads('demo', this)">Demo</button>
+    <button class="filter-btn" onclick="filterLeads('proposal', this)">Proposal</button>
+    <button class="filter-btn" onclick="filterLeads('closed', this)">Closed</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Type</th>
+          <th>Contact</th>
+          <th>Status</th>
+          <th>Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="leads-table"></tbody>
+    </table>
+  </div>
+  <div id="empty-state" style="text-align:center; padding: 48px; color: var(--mute); font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1px;">
+    NO LEADS YET — ADD YOUR FIRST ONE ABOVE
+  </div>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<div id="page-scripts" class="page">
+  <div class="page-title">CLOSING SCRIPTS</div>
+  <div class="page-sub">// copy · paste · close</div>
+
+  <div class="script-grid">
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-call">Phone</span>
+          <span class="script-name">Opening — Receptionist Picks Up</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Use this when:</strong> You call and a receptionist or staff member answers, not the owner or manager.</div>
+        <div class="script-text">"Hi good morning, my name is Eze, I am a web developer based in Lagos. Could I speak with the owner or manager please? It is regarding your business website."
+
+[If they ask what it is about]
+"I help businesses like yours get more customers through their website. I just want to share something quick with the manager, it will only take 2 minutes."
+
+[If they say the manager is busy]
+"No problem at all. What is the best time to reach them, morning or afternoon?"
+
+[If they say send an email]
+"Of course I will do that. Could I also get the manager's name so I can address it properly?"<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Always try to get a name. A name turns a cold callback into a warm one.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-call">Phone</span>
+          <span class="script-name">Opening — Decision Maker Picks Up</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Use this when:</strong> You get through to the owner, GM, or manager directly.</div>
+        <div class="script-text">"Hi, am I speaking with [name]? Great. My name is Eze, I am a web developer and I work specifically with [hotels/restaurants/clinics] in Lagos to help them get more bookings through their website. I will be very quick. Do you currently have a website for [business name]?"
+
+[They say NO]
+"That is actually why I am calling. A lot of businesses are losing customers daily simply because people search for them online and cannot find them. I build professional websites in 5 days and I just finished one for Swiss International The Vistana hotel in Lagos. Could I send you a quick link so you can see what I build? Takes 10 seconds to look at."
+
+[They say YES]
+"Great. Is it currently bringing in new bookings or enquiries? The reason I ask is that most websites in Nigeria look fine but are not actually converting visitors into customers. I specialise in fixing that. Could I take 60 seconds to show you something that might help?"<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Stop talking after your opening question. Let them answer. The silence is working for you.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-call">Phone</span>
+          <span class="script-name">Handling Objections</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">[NOT INTERESTED]
+"Totally understand. Just out of curiosity, what does your current process look like when a new customer tries to find you online?"
+
+[NO BUDGET]
+"I completely understand. I work with businesses at different stages. I have options starting from 50,000 naira for a simple but professional online presence. Would it be worth a 10 minute conversation to see if it makes sense for you right now?"
+
+[WE ALREADY HAVE SOMEONE]
+"That is great, no problem at all. If anything changes or you ever need a second opinion on your website performance, feel free to reach out. Could I send you my demo link just so you have it? It takes 10 seconds to see what I do."
+
+[I AM BUSY RIGHT NOW]
+"Completely understand. When is a better time to call back, tomorrow morning or afternoon?"<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Never argue. Agree first, then redirect. Every objection has a soft turn.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-call">Phone</span>
+          <span class="script-name">Booking the Demo Call</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Use this when:</strong> They are showing interest and you want to lock in a meeting before they go cold.</div>
+        <div class="script-text">"I would love to show you exactly what I would build for [business name] on a quick 10 minute video call. Are you available tomorrow morning or would afternoon work better for you?"
+
+[After they pick a time]
+"Perfect. I will send you a WhatsApp message right now with the Google Meet link. My number is [your number]. What I will show you is a live working demo built for a hotel just like yours. You will be able to see and interact with it yourself before we even talk about anything else."<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Always offer two time options. Never ask "are you free?" — always "morning or afternoon?" It assumes the meeting is happening.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-whatsapp">WhatsApp</span>
+          <span class="script-name">First Message After Getting Number</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Use this when:</strong> You just spoke to someone on the phone and they asked you to WhatsApp them the demo link.</div>
+        <div class="script-text">Hi [name], this is Eze from CodeWithFred. Good speaking with you just now.
+
+Here is the demo I mentioned — it is a live AI-powered website I built for a hotel. You can type into it and see how it responds to guests in real time:
+
+https://chatpilot-nu.vercel.app/
+
+I can build something exactly like this for [business name], trained on your specific rooms, menu, services, and brand. Website goes live in 5 days.
+
+Would tomorrow morning or afternoon work for a quick 10 minute call to show you how it would look for you specifically?<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-whatsapp">WhatsApp</span>
+          <span class="script-name">Cold First Message (No Prior Call)</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Use this when:</strong> You found their WhatsApp number but have not spoken before.</div>
+        <div class="script-text">Hi [name], my name is Eze. I build professional websites for hotels and restaurants in Lagos.
+
+I noticed [business name] does not have a website yet — or the current one is not showing up well when people search for you on Google.
+
+I just finished building a website for Swiss International The Vistana hotel in Lagos. Here is a live demo you can interact with right now:
+
+https://chatpilot-nu.vercel.app/
+
+I can have something like this live for [business name] in 5 days.
+
+Would this be something worth a quick look?<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-whatsapp">WhatsApp</span>
+          <span class="script-name">Follow Up — No Response After 2 Days</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">Hi [name], just following up on my message from [day].
+
+I know things get busy. I just wanted to make sure you had a chance to see the demo:
+
+https://chatpilot-nu.vercel.app/
+
+This is the kind of website I would build for [business name] — a professional site that actually brings in customers and handles enquiries automatically, even when you are not available.
+
+Takes 10 minutes to show you on a call. Morning or afternoon works better for you?<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Send this exactly 2 days after the first message. Not sooner. One follow-up is professional. Two in one day is annoying.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-whatsapp">WhatsApp</span>
+          <span class="script-name">Voice Note Script (Read Before Recording)</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="tip-box"><strong>Why voice notes:</strong> People respond to voice notes 3x faster than text on WhatsApp. Record this naturally, do not read it word for word.</div>
+        <div class="script-text">"Hi [name], this is Eze. I build websites for hotels and restaurants and I wanted to reach out to [business name] specifically.
+
+I just finished a project for Swiss International The Vistana hotel in Lagos — I built them a full website with an AI assistant that handles guest enquiries 24 hours a day.
+
+I think I can do something really good for [business name] as well. I am available for a quick call today or tomorrow if you want to see exactly what it would look like for you.
+
+Just reply to this message or call me back on this number. Thanks."<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Record this in a quiet place. Speak normally, not like you are reading. Smile while you record — it comes through in your voice.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-instagram">Instagram</span>
+          <span class="script-name">Cold DM — Hotel or Restaurant</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">Hi [name], I came across [business name] on Instagram and your place looks incredible.
+
+I build websites for hotels and restaurants and I noticed you might not have one yet — or the current site is not doing justice to what you have built here.
+
+I just finished a website for Swiss International The Vistana hotel in Lagos. Here is a live demo:
+
+https://chatpilot-nu.vercel.app/
+
+I can build something like this for you in 5 days. Want to see what it would look like for [business name] specifically?<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Like 2 or 3 of their posts before sending the DM. It makes you look like a real follower, not spam.</div>
+      </div>
+    </div>
+
+    <div class="script-card">
+      <div class="script-header" onclick="toggleScript(this)">
+        <div class="script-title-group">
+          <span class="script-tag tag-whatsapp">WhatsApp</span>
+          <span class="script-name">After Demo Call — Send Proposal</span>
+        </div>
+        <span class="script-toggle">+</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">Hi [name], great speaking with you just now.
+
+As promised here is exactly what I will build for [business name]:
+
+What you get:
+A professional 5-page website live in 5 days. Homepage, About, Services, Gallery, and Contact. Fully mobile-responsive, fast-loading, and built to show up on Google.
+
+Optional add-on: An AI assistant trained on [business name] that handles guest enquiries automatically, 24 hours a day — the same thing you saw in the demo.
+
+Investment:
+Website only — 150,000 NGN one-time
+Website + AI assistant — 300,000 NGN one-time plus 50,000 NGN per month
+
+To get started I need 50% upfront. I can have the first version ready for your review within 5 days.
+
+Shall I get started this week?<button class="copy-btn" onclick="copyScript(this)">Copy</button></div>
+        <div class="script-note">Send this within 30 minutes of ending the call. Speed signals professionalism and keeps the momentum alive.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PROPOSAL ===== -->
+<div id="page-proposal" class="page">
+  <div class="page-title">PROPOSAL BUILDER</div>
+  <div class="page-sub">// fill in the details · copy · send</div>
+
+  <div class="proposal-builder">
+    <div class="proposal-fields">
+      <div class="field">
+        <label>Client Name</label>
+        <input type="text" id="p-client" placeholder="e.g. Michael Olushola" oninput="buildProposal()"/>
+      </div>
+      <div class="field">
+        <label>Business Name</label>
+        <input type="text" id="p-business" placeholder="e.g. The Vistana Hotel" oninput="buildProposal()"/>
+      </div>
+      <div class="field">
+        <label>Business Type</label>
+        <select id="p-type" onchange="buildProposal()">
+          <option value="hotel">Hotel</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="salon">Salon / Spa</option>
+          <option value="clinic">Clinic</option>
+          <option value="real estate">Real Estate Agency</option>
+          <option value="law firm">Law Firm</option>
+          <option value="event centre">Event Centre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Package</label>
+        <select id="p-package" onchange="buildProposal()">
+          <option value="starter">Website Only — 150,000 NGN</option>
+          <option value="standard">Website + AI Concierge — 300,000 NGN</option>
+          <option value="international">International — $300 USD</option>
+          <option value="international-ai">International + AI — $600 USD</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Delivery Days</label>
+        <input type="text" id="p-days" placeholder="5" value="5" oninput="buildProposal()"/>
+      </div>
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="p-sender" placeholder="Eze Favour" value="Eze Favour" oninput="buildProposal()"/>
+      </div>
+    </div>
+    <div class="proposal-output" id="proposal-output">Fill in the fields above to generate your proposal...</div>
+    <div style="display:flex; gap:12px; margin-top:16px;">
+      <button class="btn btn-gold" onclick="copyProposal()">Copy Proposal</button>
+      <button class="btn btn-ghost" onclick="buildProposal()">Refresh</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INSTAGRAM ===== -->
+<div id="page-instagram" class="page">
+  <div class="page-title">INSTAGRAM PLAN</div>
+  <div class="page-sub">// 4 weeks · one post per day · built to attract clients</div>
+
+  <div class="tip-box" style="margin-bottom:24px;">
+    <strong>The rule:</strong> Every post must make a hotel or restaurant owner think "this person understands my business." No motivational quotes. No generic design tips. Only content that speaks directly to your clients.
+  </div>
+
+  <div id="instagram-posts"></div>
+</div>
+
+<!-- ===== TARGETS ===== -->
+<div id="page-targets" class="page">
+  <div class="page-title">TARGET BUSINESSES</div>
+  <div class="page-sub">// google maps searches that never run out of leads</div>
+
+  <div class="tip-box" style="margin-bottom:24px;">
+    <strong>How to use this:</strong> Click "Search" next to any term to open Google Maps. Look for businesses with no website link or a slow/broken website. Those are your leads. Add them to the pipeline immediately.
+  </div>
+
+  <div class="target-grid" id="target-grid"></div>
+
+  <hr class="section-rule"/>
+
+  <div class="page-title" style="font-size:32px;">DAILY SCHEDULE</div>
+  <div class="page-sub" style="margin-bottom:20px;">// what every weekday looks like</div>
+
+  <div class="schedule">
+    <div class="schedule-row">
+      <div class="schedule-time">9–12PM</div>
+      <div class="schedule-activity"><strong>First call block.</strong> 30 to 40 calls. Decision makers are reachable before they get deep into their day. Use Google Maps to pull numbers. Log every call in your pipeline immediately.</div>
+    </div>
+    <div class="schedule-row">
+      <div class="schedule-time">12–2PM</div>
+      <div class="schedule-activity"><strong>Follow-up and proposals.</strong> Send WhatsApp messages to everyone who showed interest during morning calls. Send Google Meet links to anyone who booked a demo. Send proposals to anyone who had a demo yesterday.</div>
+    </div>
+    <div class="schedule-row">
+      <div class="schedule-time">2–4PM</div>
+      <div class="schedule-activity"><strong>Second call block.</strong> 20 to 30 more calls. People unavailable in the morning are often reachable after lunch. Also a good time to call restaurants as they prepare for evening service.</div>
+    </div>
+    <div class="schedule-row">
+      <div class="schedule-time">4–5PM</div>
+      <div class="schedule-activity"><strong>Instagram and DMs.</strong> Post your daily content on @fredwebdesign. Send 10 to 15 cold DMs to hotels and restaurants you found on Instagram. Like their last 2 posts before sending.</div>
+    </div>
+    <div class="schedule-row">
+      <div class="schedule-time">5–6PM</div>
+      <div class="schedule-activity"><strong>Admin and prep.</strong> Update your pipeline with today's outcomes. Research your call list for tomorrow. Reply to any messages you missed during call blocks.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let leads = JSON.parse(localStorage.getItem('cwf_leads') || '[]');
+let currentFilter = 'all';
+
+const PRICES = {
+  starter: 150000,
+  standard: 300000,
+  international: 300,
+  'international-ai': 600
+};
+
+// ===== TABS =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'instagram') renderInstagram();
+  if (id === 'targets') renderTargets();
+  if (id === 'proposal') buildProposal();
+}
+
+// ===== PIPELINE =====
+function addLead() {
+  const name = document.getElementById('inp-name').value.trim();
+  if (!name) { alert('Please enter a business name'); return; }
+  const lead = {
+    id: Date.now(),
+    name,
+    type: document.getElementById('inp-type').value,
+    phone: document.getElementById('inp-phone').value,
+    status: document.getElementById('inp-status').value,
+    date: new Date().toLocaleDateString('en-NG', {day:'numeric',month:'short'})
+  };
+  leads.unshift(lead);
+  saveleads();
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-phone').value = '';
+  renderLeads();
+}
+
+function updateStatus(id, val) {
+  const lead = leads.find(l => l.id === id);
+  if (lead) { lead.status = val; saveleads(); renderLeads(); }
+}
+
+function deleteLead(id) {
+  leads = leads.filter(l => l.id !== id);
+  saveleads();
+  renderLeads();
+}
+
+function saveleads() {
+  localStorage.setItem('cwf_leads', JSON.stringify(leads));
+}
+
+function filterLeads(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderLeads();
+}
+
+function renderLeads() {
+  const tbody = document.getElementById('leads-table');
+  const empty = document.getElementById('empty-state');
+  const filtered = currentFilter === 'all' ? leads : leads.filter(l => l.status === currentFilter);
+
+  const hot = leads.filter(l => ['interested','demo','proposal'].includes(l.status)).length;
+  const closed = leads.filter(l => l.status === 'closed').length;
+  const revenue = closed * 150000;
+
+  document.getElementById('stat-total').textContent = leads.length;
+  document.getElementById('stat-hot').textContent = hot;
+  document.getElementById('stat-closed').textContent = closed;
+  document.getElementById('stat-revenue').textContent = revenue >= 1000000
+    ? (revenue/1000000).toFixed(1) + 'M'
+    : revenue >= 1000 ? (revenue/1000).toFixed(0) + 'K' : revenue;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(l => `
+    <tr>
+      <td>
+        <div class="business-name">${l.name}</div>
+      </td>
+      <td><div class="business-type">${l.type}</div></td>
+      <td style="font-size:12px; color:var(--soft); font-family:'DM Mono',monospace;">${l.phone || '—'}</td>
+      <td><span class="badge badge-${l.status}">${l.status}</span></td>
+      <td style="font-size:11px; color:var(--mute); font-family:'DM Mono',monospace;">${l.date}</td>
+      <td>
+        <div class="actions">
+          <select class="status-select" onchange="updateStatus(${l.id}, this.value)">
+            <option value="cold" ${l.status==='cold'?'selected':''}>Cold</option>
+            <option value="contacted" ${l.status==='contacted'?'selected':''}>Contacted</option>
+            <option value="interested" ${l.status==='interested'?'selected':''}>Interested</option>
+            <option value="demo" ${l.status==='demo'?'selected':''}>Demo</option>
+            <option value="proposal" ${l.status==='proposal'?'selected':''}>Proposal</option>
+            <option value="closed" ${l.status==='closed'?'selected':''}>Closed</option>
+            <option value="lost" ${l.status==='lost'?'selected':''}>Lost</option>
+          </select>
+          <button class="btn btn-red" onclick="deleteLead(${l.id})">Del</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== SCRIPTS =====
+function toggleScript(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.script-toggle');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  toggle.textContent = isOpen ? '+' : '−';
+  toggle.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(0deg)';
+}
+
+function copyScript(btn) {
+  const text = btn.parentElement.textContent.replace('Copy','').replace('Copied','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ===== PROPOSAL BUILDER =====
+function buildProposal() {
+  const client = document.getElementById('p-client').value || '[Client Name]';
+  const business = document.getElementById('p-business').value || '[Business Name]';
+  const type = document.getElementById('p-type').value;
+  const pkg = document.getElementById('p-package').value;
+  const days = document.getElementById('p-days').value || '5';
+  const sender = document.getElementById('p-sender').value || 'Eze Favour';
+
+  const isNGN = pkg === 'starter' || pkg === 'standard';
+  const hasAI = pkg === 'standard' || pkg === 'international-ai';
+  const price = isNGN
+    ? (pkg === 'starter' ? '₦150,000' : '₦300,000')
+    : (pkg === 'international' ? '$300 USD' : '$600 USD');
+  const deposit = isNGN
+    ? (pkg === 'starter' ? '₦75,000' : '₦150,000')
+    : (pkg === 'international' ? '$150 USD' : '$300 USD');
+  const monthly = hasAI ? (isNGN ? ' + ₦50,000/month (AI hosting)' : ' + $80/month (AI hosting)') : '';
+
+  const typeDescriptions = {
+    hotel: 'handles room enquiries, dining reservations, spa bookings, and event enquiries',
+    restaurant: 'handles table reservations, menu questions, private dining enquiries, and opening hours',
+    salon: 'handles appointment bookings, treatment enquiries, pricing questions, and availability',
+    clinic: 'handles appointment requests, service enquiries, pricing, and general patient questions',
+    'real estate': 'handles property enquiries, viewing requests, pricing questions, and agent contact',
+    'law firm': 'handles case enquiry routing, service descriptions, consultation bookings, and contact',
+    'event centre': 'handles venue enquiries, availability checks, capacity questions, and booking requests'
+  };
+
+  const output = `Hi ${client},
+
+Great speaking with you. Here is exactly what I will build for ${business}.
+
+WHAT YOU GET
+
+A professional website live in ${days} days. Homepage, About, Services, Gallery, and Contact page. Fully mobile-responsive, fast-loading on all devices, and optimised to show up on Google when people search for ${business}.${hasAI ? `
+
+AI Assistant — trained specifically on ${business}. It ${typeDescriptions[type] || 'handles common enquiries'} automatically, 24 hours a day. When you are not available, your website still is.` : ''}
+
+INVESTMENT
+
+${price}${monthly}
+50% deposit to start: ${deposit}
+Balance on delivery
+
+TIMELINE
+
+Day 1 — I get started immediately after deposit
+Day ${Math.ceil(Number(days)/2)} — First version ready for your review
+Day ${days} — Final version live
+
+TO GET STARTED
+
+Simply confirm you would like to proceed and send the deposit to:
+
+Paystack: [your payment link]
+Bank transfer: [your account details]
+
+Once I receive the deposit I get started the same day.
+
+Shall I get started this week?
+
+Best regards,
+${sender}
+CodeWithFred
+codewithfred.name.ng
+Demo: https://chatpilot-nu.vercel.app/`;
+
+  document.getElementById('proposal-output').textContent = output;
+}
+
+function copyProposal() {
+  const text = document.getElementById('proposal-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy Proposal'; }, 2000);
+  });
+}
+
+// ===== INSTAGRAM =====
+const POSTS = [
+  // WEEK 1
+  { week: 'Week One', day: 'Mon', dayname: 'Monday', type: 'Before & After', hook: 'I rebuilt this restaurant website in 4 days.', caption: 'The old one had no menu, no photos, and took 8 seconds to load on mobile. The new one loads in under 2 seconds, shows the full menu with prices, and has a booking button that actually works.\n\nMost restaurant websites in Lagos are costing the business more money than they are making.', cta: 'DM me if yours needs work.' },
+  { week: 'Week One', day: 'Tue', dayname: 'Tuesday', type: 'Pain Point', hook: 'Your restaurant is on Instagram. It has good food. Good photos. Good vibes.', caption: 'But when a customer searches for you on Google at 9pm on a Friday night to get your address and check your menu before driving over — nothing comes up.\n\nSo they go somewhere else.\n\nA website fixes this. A good website closes it permanently.', cta: 'I build them in 5 days. DM to see pricing.' },
+  { week: 'Week One', day: 'Wed', dayname: 'Wednesday', type: 'Case Study', hook: 'We built a live AI assistant for Swiss International The Vistana hotel in Lagos.', caption: 'It answers guest questions 24 hours a day. Rooms, dining, spa, events, transfers. Without anyone on the front desk being involved.\n\nGuests get an instant response at 2am. The hotel captures bookings they used to miss.\n\nThis is now part of every hotel website I build.', cta: 'Try the demo: chatpilot-nu.vercel.app' },
+  { week: 'Week One', day: 'Thu', dayname: 'Thursday', type: 'Question', hook: 'What happens when a new customer tries to find your hotel on Google?', caption: 'Does your website come up? Does it load fast on mobile? Does it show your rooms, your restaurant, your pricing, your location?\n\nOr does it look like it was built in 2015 and never touched again?\n\nThe hotel across the street is getting bookings you should be getting.', cta: 'DM me and I will audit your site for free.' },
+  { week: 'Week One', day: 'Fri', dayname: 'Friday', type: 'Social Proof', hook: 'A Lagos hotel owner asked me to rebuild their site last week.', caption: 'By Wednesday it was live. By Thursday they had received 3 online enquiries through the new contact form.\n\nNone of that was possible before because the old site had no contact form. No mobile version. And was not on Google.\n\nSmall changes. Real results.', cta: 'Your business could be next. DM me.' },
+  { week: 'Week One', day: 'Sat', dayname: 'Saturday', type: 'Educational', hook: '3 things every hotel website needs to actually get bookings.', caption: 'One. A contact form that works on mobile. Not just a phone number. A form that captures the lead even when you are asleep.\n\nTwo. Real photos of your rooms and facilities. Stock photos do not convert.\n\nThree. Your location visible immediately. Not buried at the bottom of the page.', cta: 'DM me if yours is missing any of these.' },
+  { week: 'Week One', day: 'Sun', dayname: 'Sunday', type: 'Behind the Scenes', hook: 'Building a hotel website this Sunday.', caption: 'Every Sunday I work on at least one site. Today it is a boutique hotel in Lekki.\n\nThe owner sent me their logo, room photos, and menu on Friday. By Tuesday they will have a website that actually represents what they have built.\n\nThis is what I do.', cta: 'Want one for your business? DM me.' },
+  // WEEK 2
+  { week: 'Week Two', day: 'Mon', dayname: 'Monday', type: 'Hook Post', hook: 'Your competitor just got a new website. Their Google reviews are going up. Their Instagram is growing.', caption: 'Meanwhile your business is relying on word of mouth and hoping people find your phone number somewhere.\n\nThe difference between the restaurant that is always full and the one that is quiet on a Friday night is often just digital presence.\n\nNot food quality. Not price. Presence.', cta: 'DM me to fix yours this week.' },
+  { week: 'Week Two', day: 'Tue', dayname: 'Tuesday', type: 'Offer Post', hook: 'Website in 5 days. Starting from 150,000 naira.', caption: 'That is what I charge to build a professional, mobile-ready, Google-optimised website for your hotel, restaurant, salon, or clinic.\n\nIt includes homepage, about, services, gallery, and contact.\n\nYou send me your logo and photos. I handle everything else.', cta: 'DM me to start this week.' },
+  { week: 'Week Two', day: 'Wed', dayname: 'Wednesday', type: 'Myth Bust', hook: 'You do not need to understand technology to have a great website.', caption: 'I handle everything. You send me your logo, your photos, and a few sentences about your business.\n\nI build it. I put it online. I make sure it shows up on Google.\n\nYou just review it and approve it. No tech knowledge needed.', cta: 'DM me and I will show you how simple the process is.' },
+  { week: 'Week Two', day: 'Thu', dayname: 'Thursday', type: 'Testimonial', hook: 'A restaurant owner in Lagos messaged me last week saying their website has already brought in 5 new table reservations.', caption: 'We launched the site 10 days ago.\n\nBefore that they had no website. Customers could only find them through Instagram or word of mouth.\n\nNow they are showing up on Google and getting reservations from people who had never heard of them before.', cta: 'Your business can do the same. DM me.' },
+  { week: 'Week Two', day: 'Fri', dayname: 'Friday', type: 'AI Focus', hook: 'Imagine your hotel had a staff member who worked 24 hours a day, never took a break, and answered every guest question instantly.', caption: 'That is what the AI assistant I build does.\n\nA guest messages at 1am asking about room availability for the weekend. They get an answer in 5 seconds.\n\nA corporate client asks about conference room capacity at 10pm. They get the details immediately and a call is booked for the next morning.\n\nThis is not the future. I am building it for hotels right now.', cta: 'Try the demo: chatpilot-nu.vercel.app' },
+  { week: 'Week Two', day: 'Sat', dayname: 'Saturday', type: 'Process Post', hook: 'Here is exactly how I build a website for a hotel in 5 days.', caption: 'Day 1: You send me your logo, photos, and a voice note describing your business. I start building.\n\nDay 2-3: I build the full site and the AI assistant.\n\nDay 4: I send you a preview link to review.\n\nDay 5: You approve it, I put it live, and I show you how to make simple updates yourself.', cta: 'That is the whole process. DM to start.' },
+  { week: 'Week Two', day: 'Sun', dayname: 'Sunday', type: 'Engagement', hook: 'What is the biggest challenge your hotel or restaurant faces with getting new customers?', caption: 'Drop it in the comments. I read every single one.\n\nSometimes it is a website issue. Sometimes it is a Google listing issue. Sometimes it is something else entirely.\n\nEither way I will tell you exactly what I would do to fix it.', cta: '' },
+];
+
+function renderInstagram() {
+  const container = document.getElementById('instagram-posts');
+  let currentWeek = '';
+  let html = '';
+  POSTS.forEach(p => {
+    if (p.week !== currentWeek) {
+      if (currentWeek) html += '</div>';
+      html += `<div class="week-label">${p.week}</div><div class="posts-grid">`;
+      currentWeek = p.week;
+    }
+    const fullCaption = `${p.hook}\n\n${p.caption}${p.cta ? '\n\n' + p.cta : ''}`;
+    html += `
+      <div class="post-card">
+        <div>
+          <div class="post-day">${p.day}</div>
+          <div class="post-day-label">${p.dayname}</div>
+        </div>
+        <div class="post-content">
+          <div class="post-type">${p.type}</div>
+          <div class="post-hook">${p.hook}</div>
+          <div class="post-caption">${p.caption.replace(/\n/g,'<br/>')}</div>
+          ${p.cta ? `<div class="post-cta">${p.cta}</div>` : ''}
+        </div>
+        <button class="post-copy-btn" onclick="copyPost(\`${fullCaption.replace(/`/g,'\\`')}\`, this)">Copy</button>
+      </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function copyPost(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+
+// ===== TARGETS =====
+const TARGETS = [
+  { category: 'Hotels', desc: 'Highest value clients. Owners make fast decisions. Strong budget for a good website.', searches: ['hotels Lekki Lagos','hotels Victoria Island Lagos','hotels Ikeja Lagos','hotels Abuja Nigeria','guest houses Lagos'] },
+  { category: 'Restaurants', desc: 'Most active on Instagram. Easy to find on Maps. Owners personally check messages.', searches: ['restaurants Victoria Island Lagos','restaurants Lekki','restaurants Ikoyi Lagos','restaurants Abuja','fine dining Lagos'] },
+  { category: 'Salons & Spas', desc: 'Rarely have good websites. Appointment bookings are their entire business model.', searches: ['hair salon Lagos','beauty salon Lekki','spa Lagos Island','nail salon Abuja','barber shop VI Lagos'] },
+  { category: 'Clinics', desc: 'Consistent revenue, underserved by web design. Decision maker is usually the doctor/owner.', searches: ['dental clinic Lagos','medical centre Abuja','optician Lagos','physiotherapy Lagos','specialist clinic VI'] },
+  { category: 'Real Estate', desc: 'Need websites to list properties. Used to paying for services. High LTV clients.', searches: ['real estate agent Lagos','property developer Abuja','letting agent Victoria Island','estate agent Lagos Island'] },
+  { category: 'Event Centres', desc: 'Bookings are their entire business. A bad website directly costs them events.', searches: ['event centre Lagos','wedding venue Abuja','event hall Lekki','event space Victoria Island'] },
+  { category: 'Law Firms', desc: 'Rarely have modern websites. High income clients. Credibility is everything to them.', searches: ['law firm Lagos Nigeria','solicitors Lagos Island','legal firm Abuja','barristers chambers Lagos'] },
+  { category: 'Gyms & Fitness', desc: 'Membership-based. A good website with a sign-up form changes their entire acquisition.', searches: ['gym Lagos Island','fitness centre Lekki','CrossFit gym Lagos','yoga studio Lagos','sports centre Abuja'] },
+];
+
+function renderTargets() {
+  const grid = document.getElementById('target-grid');
+  if (grid.innerHTML) return;
+  grid.innerHTML = TARGETS.map(t => `
+    <div class="target-card">
+      <div class="target-category">${t.category}</div>
+      <div class="target-desc">${t.desc}</div>
+      <div class="target-searches">
+        ${t.searches.map(s => `
+          <div class="search-term">
+            ${s}
+            <button class="search-open" onclick="window.open('https://www.google.com/maps/search/${encodeURIComponent(s)}','_blank')">Search</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== INIT =====
+renderLeads();
+buildProposal();
+</script>
+</body>
+</html>
